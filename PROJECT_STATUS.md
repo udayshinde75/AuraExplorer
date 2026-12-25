@@ -19,7 +19,7 @@ Read this first when continuing the work. Do not regenerate components that work
 | Linux build, install, run | done | Ubuntu 24.04, x86_64, Qt 6.4.2, new clone in an empty folder |
 | macOS build, tests, start, browsing | done | MacBook Air M2, macOS 27.0.1, Homebrew Qt 6.12.1, Apple clang 21: 236 Python and 170 C++ tests |
 | macOS Keychain, Command shortcuts, `.dmg` | written, **not verified** | not tried yet |
-| CI workflow | Linux and backend jobs pass; macOS job **never ran** | 25 December 2026: twice no `macos-15` machine was free, so the job now asks for `macos-26`. Its steps were run by hand in a new copy |
+| CI workflow | Linux and backend jobs pass; macOS job **not passed yet** | 25 December 2026: on `macos-26` it installs and builds, but 22 of 170 C++ tests failed, see below |
 | Backend container | done | built, started, answers with a token, refuses without |
 | Sentence Transformers as embedding source | written, **not verified** | only the "not installed" path is tested |
 
@@ -37,8 +37,8 @@ Last full run, all passed:
 
 - AddressSanitizer and UndefinedBehaviorSanitizer: all C++ tests pass. Details in [docs/performance.md](docs/performance.md).
   After the warnings about dangerous sites were added, the unit tests and the tab and warning tests were repeated with them on
-  macOS and pass. The `ci` preset builds on Ubuntu 24.04 (ARM64) without a warning, and the unit, browser and interface tests pass
-  there. The integration tests and `clang-tidy` were not repeated on Linux for that change.
+  macOS and pass. The `ci` preset builds on Ubuntu 24.04 (ARM64) without a warning, and all 170 C++ tests pass there.
+  `clang-tidy` was not repeated for that change.
 - `-Wall -Wextra -Wpedantic -Werror` builds without a warning. `clang-tidy`, `clang-format` and `ruff` report nothing.
 - A new clone was set up, built, tested and installed. The installed app ran while the source folder was moved away.
 
@@ -47,8 +47,9 @@ Last full run, all passed:
 1. **macOS, in part.** The preset `macos-release`, the tests and the app itself work. Not tried: the Keychain, Command shortcuts,
    `scripts/package-macos.sh` and the Homebrew part of `scripts/setup.sh` (the packages were already there or installed by hand).
 2. **OpenAI live.** Request and response formats follow the documentation and are tested against a mock.
-3. **The macOS job on GitHub.** It was cancelled twice before its first step, because no `macos-15` machine was
-   free. It now uses `macos-26` and Python 3.13, and has not run there yet. The other jobs pass.
+3. **The macOS job on GitHub.** No `macos-15` machine was free, so it uses `macos-26`. There the virtual graphics card
+   stopped answering ("Context lost") and froze the tests that draw pages, 22 of them. The tests now draw without a graphics
+   card. They pass that way on a real Mac; the job has not run with this change yet.
 4. **Most public websites.** The build machine reaches few hosts. Browsing, questions and an agent task were tried on nodejs.org.
    No search engine was reachable, so agent tasks that start with a web search were not tried.
 

@@ -77,3 +77,6 @@ jobs:
         run: scripts/build.sh
       - name: Test
         run: scripts/test.sh
+        env:
+          AURA_TEST_JOBS: 2  # each browser test is several processes, and this machine has 3 cores
+          QTWEBENGINE_CHROMIUM_FLAGS: --enable-logging=stderr --log-level=1  # shown for failed tests only

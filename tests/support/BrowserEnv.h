@@ -21,7 +21,8 @@ namespace aura::test {
 
 /// Runs a real event loop until the condition holds. QTest::qWaitFor sleeps between rounds of events, which
 /// slows Chromium down a hundredfold: a page that loads in 12 ms took 1.7 s.
-inline bool waitUntil(const std::function<bool()>& condition, int ms = 15000) {
+/// Chromium gives up on a page process that does not answer after 15 s. The limit is longer, to see that.
+inline bool waitUntil(const std::function<bool()>& condition, int ms = 30000) {
     if (condition()) return true;
     QEventLoop loop;
     QTimer poll;

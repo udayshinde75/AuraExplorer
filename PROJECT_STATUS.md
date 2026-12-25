@@ -19,7 +19,7 @@ Read this first when continuing the work. Do not regenerate components that work
 | Linux build, install, run | done | Ubuntu 24.04, x86_64, Qt 6.4.2, new clone in an empty folder |
 | macOS build, tests, start, browsing | done | MacBook Air M2, macOS 27.0.1, Homebrew Qt 6.12.1, Apple clang 21: 236 Python and 171 C++ tests |
 | macOS Keychain, Command shortcuts, `.dmg` | written, **not verified** | not tried yet |
-| CI workflow | Linux and backend jobs pass; macOS job **not passed yet** | 25 December 2026: on `macos-26` it installs and builds, but 22 of 170 C++ tests failed, see below |
+| CI workflow | Linux and backend jobs pass; macOS job **not passed yet** | 25 December 2026: on `macos-26` it installs and builds, 170 of 171 C++ tests pass, see below |
 | Backend container | done | built, started, answers with a token, refuses without |
 | Sentence Transformers as embedding source | written, **not verified** | only the "not installed" path is tested |
 
@@ -50,7 +50,10 @@ Last full run, all passed:
 3. **The macOS job on GitHub.** No `macos-15` machine was free, so it uses `macos-26`. There 22 of 170 C++ tests
    failed twice. 21 of them waited for the stand-in model server, whose start looked up a host name, which takes too long there.
    One showed a real bug: a tab that was still opening its first page was missing after a restart. Both were reproduced on a
-   real Mac and fixed; the job has not run with these fixes yet.
+   real Mac and fixed. In the next run those passed, and one other test failed: a page did not answer for 15 s, which is also
+   how long Chromium waits for a page process that does not connect. The same failure appears here when such a process is made
+   to hang, but why it happened there is not known. The tests now wait longer than Chromium does, two run at a time instead of
+   four, and failed tests show Chromium's log. The job has not run with these changes yet.
 4. **Most public websites.** The build machine reaches few hosts. Browsing, questions and an agent task were tried on nodejs.org.
    No search engine was reachable, so agent tasks that start with a web search were not tried.
 

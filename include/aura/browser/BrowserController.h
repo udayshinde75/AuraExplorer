@@ -34,6 +34,7 @@ private:
     Tab* tab() const;
     bool owns(int id) const { return owned_.contains(id); }
     QStringList privateHosts() const;
+    bool isDangerous(const QUrl& url) const;
     QJsonObject whereabouts(const Tab& tab) const;
     /// Calls `done` once the tab has finished loading, or at once if it does not start to load.
     void whenSettled(Tab* tab, bool mustLoad, int failedBefore, const Done& done);

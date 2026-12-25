@@ -43,6 +43,7 @@ struct BrowserSettings {
     QString searchTemplate = QStringLiteral("https://duckduckgo.com/?q=%1");
     bool restoreSession = true;
     bool javascriptEnabled = true;
+    bool warnDangerousSites = true;
     QString downloadDirectory;  // empty: the system's download folder
     QStringList agentPrivateHosts;
     int agentMaxSteps = 25;

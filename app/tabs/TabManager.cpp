@@ -168,7 +168,9 @@ void TabManager::saveSession() {
     if (session_ == nullptr) return;
     QList<SessionTab> tabs;
     for (const auto& tab : tabs_) {
-        const QUrl url = tab->url();
+        // A blocked site is checked again next time, as the lists may have changed.
+        const QUrl blocked = url::blockedAddress(tab->url());
+        const QUrl url = blocked.isEmpty() ? tab->url() : blocked;
         if (tab->isAgent() || url.isEmpty()) continue;
         tabs.append({url, url == url::startPage() ? QString() : tab->title(), tab.get() == current()});
     }

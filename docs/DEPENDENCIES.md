@@ -35,3 +35,8 @@ file, `backend/app/documents/pdf_worker.py`, and could be replaced there.
 
 - **Ollama**, optional, for local models. Not part of AURA.
 - **OpenAI API**, optional, with your own key.
+- **Lists of dangerous sites**, free, without an account. AURA downloads them while it runs; they are not part of this repository.
+  - [phishing-filter](https://gitlab.com/malware-filter/phishing-filter), CC BY-SA 4.0, made from OpenPhish, IPThreat and PhishTank.
+  - [urlhaus-filter](https://gitlab.com/malware-filter/urlhaus-filter), CC0 and MIT, made from URLhaus by abuse.ch.
+
+  `AURA_SITE_LISTS_URL` names another folder with the same two files; empty, nothing is downloaded.

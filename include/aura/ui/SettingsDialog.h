@@ -32,6 +32,7 @@ private:
     QWidget* agentPage();
     QWidget* dataPage();
     void showProviders();
+    QString siteListStatus() const;
     void save();
     void clearData();
 
@@ -46,6 +47,7 @@ private:
     QComboBox* search_ = nullptr;
     QCheckBox* restore_ = nullptr;
     QCheckBox* scripts_ = nullptr;
+    QCheckBox* dangerous_ = nullptr;
     QLineEdit* downloads_ = nullptr;
 
     QComboBox* mode_ = nullptr;

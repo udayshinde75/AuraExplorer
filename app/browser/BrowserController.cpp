@@ -3,6 +3,7 @@
 #include "aura/browser/BrowserContext.h"
 #include "aura/browser/PageScript.h"
 #include "aura/common/Log.h"
+#include "aura/safety/SiteGuard.h"
 #include "aura/tabs/TabManager.h"
 
 #include <QJsonArray>
@@ -23,6 +24,10 @@ constexpr auto kNavigationGrace = 600ms;  // time for a click to start a navigat
 
 ToolResult failure(const QString& error) {
     return {false, error, {}};
+}
+
+std::optional<QString> dangerousSite() {
+    return QStringLiteral("This site is on a list of dangerous sites.");
 }
 
 }  // namespace
@@ -74,6 +79,11 @@ QStringList BrowserController::privateHosts() const {
     return tabs_.context().stores().settings.browser().agentPrivateHosts;
 }
 
+bool BrowserController::isDangerous(const QUrl& url) const {
+    const SiteGuard* guard = tabs_.context().stores().siteGuard;
+    return guard != nullptr && guard->listed(url).has_value();
+}
+
 QJsonObject BrowserController::whereabouts(const Tab& tab) const {
     return {{QStringLiteral("tab_id"), tab.id()},
             {QStringLiteral("url"), QString::fromUtf8(tab.url().toEncoded())},
@@ -93,7 +103,7 @@ void BrowserController::inspect(const QString& tool, const QJsonObject& argument
     }
     if (tool == QLatin1String("navigate") || tool == QLatin1String("create_tab")) {
         const QUrl url(arguments.value(QStringLiteral("url")).toString(), QUrl::StrictMode);
-        const auto problem = AgentPolicy::checkUrl(url, privateHosts());
+        const auto problem = isDangerous(url) ? dangerousSite() : AgentPolicy::checkUrl(url, privateHosts());
         answer(problem ? Verdict::Block : Verdict::Allow, problem.value_or(QString()));
         return;
     }
@@ -125,6 +135,11 @@ void BrowserController::inspect(const QString& tool, const QJsonObject& argument
             if (run.expired()) return;
             const QJsonObject json = reply.value_or(QJsonValue()).toObject();
             const ElementInfo element = ElementInfo::fromJson(json);
+            // Also keeps the agent from pressing "Open anyway" in a tab that the user handed over.
+            if (isDangerous(element.url)) {
+                callback({{AgentPolicy::Verdict::Block, *dangerousSite()}, json});
+                return;
+            }
             callback({tool == QLatin1String("click") ? AgentPolicy::judgeClick(element, privateHosts())
                                                      : AgentPolicy::judgeFill(element),
                       json});

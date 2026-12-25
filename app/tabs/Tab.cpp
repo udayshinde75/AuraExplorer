@@ -19,6 +19,7 @@ Tab::Tab(BrowserContext& context, Kind kind, QObject* parent)
     static int nextId = 0;
     id_ = ++nextId;
     page_->setBackgroundColor(QColor(0x16, 0x18, 0x1d));  // no white flash before a page paints
+    page_->setSiteGuard(context.stores().siteGuard);
     page_->setAllowedPrivateHosts(context.stores().settings.browser().agentPrivateHosts);
     view_->setPage(page_.get());
 

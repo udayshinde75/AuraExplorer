@@ -128,6 +128,10 @@ MainWindow::MainWindow(Workspace& workspace, ProviderCatalog& catalog, BackendPr
                             : tr("The download of %1 did not finish.").arg(name));
     });
 
+    connect(&downloads, &DownloadManager::refused, notices_, [this](const QString& host) {
+        notices_->inform(tr("Stopped a download from %1: the site may be dangerous.").arg(host));
+    });
+
     connect(panel_, &AiPanel::closeRequested, this, [this] { setPanelVisible(false); });
     connect(panel_, &AiPanel::settingsRequested, this,
             [this] { openSettings(int(SettingsDialog::Page::Ai)); });

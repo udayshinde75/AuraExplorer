@@ -3,6 +3,7 @@
 #include "aura/agent/AgentPolicy.h"
 #include "aura/common/Log.h"
 #include "aura/common/UrlUtils.h"
+#include "aura/safety/SiteGuard.h"
 
 #include <QPointer>
 #include <QTimer>
@@ -96,6 +97,30 @@ void WebPage::handlePermissions() {
 #endif
 }
 
+bool WebPage::stopDangerous(const QUrl& target, NavigationType type, bool isMainFrame) {
+    if (guard_ == nullptr) return false;
+    const auto threat = agent_ ? guard_->listed(target) : guard_->check(target);
+    if (!threat) return false;
+    // "Open anyway" is an ordinary link on the warning page. Web pages cannot reach that page or its scripts.
+    if (!agent_ && isMainFrame && type == NavigationTypeLinkClicked &&
+        url::blockedAddress(url()).host() == target.host()) {
+        guard_->allow(target);
+        return false;
+    }
+    qCInfo(lcSafety) << "stopped a dangerous site" << (isMainFrame ? "in a tab" : "inside a page");
+    if (!isMainFrame) return true;
+    // Queued: this page must not be told to load something, or be deleted, inside this call.
+    QTimer::singleShot(0, this, [this, target, kind = *threat] {
+        if (agent_) {
+            emit navigationBlocked(target, tr("This site is on a list of dangerous sites."));
+        } else {
+            load(url::warningPage(target, kind == SiteGuard::Threat::Malware ? QStringLiteral("malware")
+                                                                             : QStringLiteral("phishing")));
+        }
+    });
+    return true;
+}
+
 bool WebPage::acceptNavigationRequest(const QUrl& target, NavigationType type, bool isMainFrame) {
     if (agent_ && isMainFrame && target != QUrl(QStringLiteral("about:blank"))) {
         // Covers redirects and scripts too, not only the addresses the agent asked for.
@@ -107,6 +132,7 @@ bool WebPage::acceptNavigationRequest(const QUrl& target, NavigationType type, b
             return false;
         }
     }
+    if (stopDangerous(target, type, isMainFrame)) return false;
     // Web content must not open AURA's own pages. A typed address or a restored tab may.
     if (isMainFrame && target.scheme() == QLatin1String("qrc") && type != NavigationTypeTyped &&
         type != NavigationTypeBackForward && type != NavigationTypeReload && !url::isInternal(url())) {

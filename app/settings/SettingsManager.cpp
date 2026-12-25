@@ -104,6 +104,7 @@ SettingsManager::SettingsManager(KeyValueStore& store, QObject* parent) : QObjec
     if (search.contains(QLatin1String("%1"))) browser_.searchTemplate = search;
     browser_.restoreSession = browser.value(QStringLiteral("restore_session")).toBool(true);
     browser_.javascriptEnabled = browser.value(QStringLiteral("javascript")).toBool(true);
+    browser_.warnDangerousSites = browser.value(QStringLiteral("warn_dangerous_sites")).toBool(true);
     browser_.downloadDirectory = browser.value(QStringLiteral("download_directory")).toString();
     browser_.agentMaxSteps = std::clamp(browser.value(QStringLiteral("agent_max_steps")).toInt(25), 1, 60);
     const QJsonArray hosts = browser.value(QStringLiteral("agent_private_hosts")).toArray();
@@ -124,6 +125,7 @@ void SettingsManager::setBrowser(const BrowserSettings& settings) {
          {QStringLiteral("search_template"), browser_.searchTemplate},
          {QStringLiteral("restore_session"), browser_.restoreSession},
          {QStringLiteral("javascript"), browser_.javascriptEnabled},
+         {QStringLiteral("warn_dangerous_sites"), browser_.warnDangerousSites},
          {QStringLiteral("download_directory"), browser_.downloadDirectory},
          {QStringLiteral("agent_max_steps"), browser_.agentMaxSteps},
          {QStringLiteral("agent_private_hosts"), QJsonArray::fromStringList(browser_.agentPrivateHosts)}});

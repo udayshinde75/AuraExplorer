@@ -31,6 +31,7 @@
         <file>icons/warning.svg</file>
         <file>js/aura_page.js</file>
         <file>html/start.html</file>
+        <file>html/warning.html</file>
         <file>theme.qss</file>
     </qresource>
     <qresource prefix="/migrations/browser">

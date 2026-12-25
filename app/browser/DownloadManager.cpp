@@ -2,6 +2,7 @@
 
 #include "aura/browser/BrowserContext.h"
 #include "aura/common/Log.h"
+#include "aura/safety/SiteGuard.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -62,6 +63,14 @@ void DownloadManager::accept(QWebEngineDownloadRequest* request) {
                                                                                              : QString());
         });
         request->accept();
+        return;
+    }
+
+    if (const SiteGuard* guard = context_.stores().siteGuard;
+        guard != nullptr && guard->check(request->url())) {
+        qCInfo(lcSafety) << "stopped a download from a dangerous site";
+        request->cancel();
+        emit refused(request->url().host());
         return;
     }
 

@@ -2,6 +2,7 @@
 
 #include "aura/browser/BrowserContext.h"
 #include "aura/browser/Workspace.h"
+#include "aura/safety/SiteGuard.h"
 #include "aura/settings/SettingsManager.h"
 #include "aura/storage/Database.h"
 #include "aura/storage/Stores.h"
@@ -43,10 +44,10 @@ protected:
         settings.agentPrivateHosts = {site_.host()};
         settings.downloadDirectory = dir_.filePath(QStringLiteral("downloads"));
         stores_->settings.setBrowser(settings);
-        context_ =
-            std::make_unique<BrowserContext>(persistent_ ? dir_.path() : QString(),
-                                             BrowserContext::Stores{stores_->history, stores_->bookmarks,
-                                                                    stores_->downloads, stores_->settings});
+        context_ = std::make_unique<BrowserContext>(
+            persistent_ ? dir_.path() : QString(),
+            BrowserContext::Stores{stores_->history, stores_->bookmarks, stores_->downloads,
+                                   stores_->settings, &guard_});
         workspace_ = std::make_unique<Workspace>(*context_, api_);
     }
     void stop() {
@@ -112,6 +113,7 @@ protected:
     bool persistent_;
     QTemporaryDir dir_;
     HttpServer site_;
+    SiteGuard guard_{dir_.filePath(QStringLiteral("safety"))};
     ApiClient api_;
     std::unique_ptr<Stores> stores_;
     std::unique_ptr<BrowserContext> context_;

@@ -64,13 +64,16 @@ void AddressBar::reset(const QUrl& url) {
 
 void AddressBar::updateMarks() {
     const bool shown = !edited_ && !url::isInternal(url_) && !url_.isEmpty();
+    const bool blocked = !edited_ && !url::blockedAddress(url_).isEmpty();
     const bool secure = url_.scheme() == QLatin1String("https");
     const bool insecure = url_.scheme() == QLatin1String("http") && !url::isPrivateHost(url_.host());
-    security_->setIcon(theme::icon(!shown     ? QStringLiteral("search")
+    security_->setIcon(theme::icon(blocked    ? QStringLiteral("warning")
+                                   : !shown   ? QStringLiteral("search")
                                    : secure   ? QStringLiteral("lock")
                                    : insecure ? QStringLiteral("warning")
                                               : QStringLiteral("page")));
-    security_->setToolTip(!shown     ? QString()
+    security_->setToolTip(blocked    ? tr("AURA did not open this site: it may be dangerous")
+                          : !shown   ? QString()
                           : secure   ? tr("The connection is encrypted")
                           : insecure ? tr("The connection is not encrypted")
                                      : tr("From this computer or network"));

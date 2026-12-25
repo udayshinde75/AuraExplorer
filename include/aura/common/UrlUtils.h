@@ -22,6 +22,11 @@ bool isPrivateContent(const QUrl& url);
 /// AURA's own pages, for which nothing is recorded or extracted.
 bool isInternal(const QUrl& url);
 
+/// The page that takes the place of a dangerous site, and the way back from it to that site's address.
+/// `kind` is "phishing" or "malware". blockedAddress() is empty for every other page.
+QUrl warningPage(const QUrl& blocked, const QString& kind);
+QUrl blockedAddress(const QUrl& page);
+
 /// What the address bar shows.
 QString forDisplay(const QUrl& url);
 

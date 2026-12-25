@@ -36,6 +36,7 @@ Application::Application(QString profile, const QString& dataDir)
       downloads_(database_),
       values_(database_),
       settings_(values_),
+      guard_(QDir(dataDir).filePath(QStringLiteral("safety"))),
       catalog_(api_) {
     lockFile_.setStaleLockTime(0);  // stale only if its process is gone
     connect(&backend_, &BackendProcess::stateChanged, this, [this](BackendProcess::State state) {
@@ -75,7 +76,11 @@ bool Application::isValidProfileName(const QString& name) {
 void Application::start(const QList<QUrl>& addresses) {
     downloads_.markStaleAsInterrupted();
     context_ = std::make_unique<BrowserContext>(
-        dataDir_, BrowserContext::Stores{history_, bookmarks_, downloads_, settings_});
+        dataDir_, BrowserContext::Stores{history_, bookmarks_, downloads_, settings_, &guard_});
+    // Another folder with the same two files, or "" to download nothing.
+    if (qEnvironmentVariableIsSet("AURA_SITE_LISTS_URL"))
+        guard_.setSource(QUrl(qEnvironmentVariable("AURA_SITE_LISTS_URL")));
+    guard_.start();
     openWindow(false, addresses);
     startBackend();
 }

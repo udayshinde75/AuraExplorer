@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dangerous site blocked</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: #16181d; color: #e4e6eb; font: 14px/1.6 Inter, system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 18vh 24px 48px; }
+  .mark { width: 44px; height: 44px; border-radius: 50%; background: #e5674f; color: #16181d; font: 700 26px/44px system-ui, sans-serif;
+          text-align: center; }
+  h1 { font-size: 26px; font-weight: 600; margin: 20px 0 8px; }
+  p { color: #b4b9c3; margin: 0 0 14px; }
+  #site { display: block; color: #e4e6eb; background: #22262e; border-radius: 7px; padding: 10px 12px; margin: 0 0 14px;
+          font: 13px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+  .actions { display: flex; align-items: center; gap: 20px; margin-top: 26px; }
+  button { font: inherit; font-weight: 600; color: #10231f; background: #7fd1bd; border: 0; border-radius: 7px; padding: 9px 18px;
+           cursor: pointer; }
+  a { color: #9aa0ab; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #e4e6eb; outline-offset: 2px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">!</div>
+  <h1>This site may be dangerous</h1>
+  <code id="site" hidden></code>
+  <p id="why">It is on a list of sites that steal passwords or spread harmful software. AURA has not opened it.</p>
+  <p>Lists can be wrong. Open it only if you are sure that you know and trust the site.</p>
+  <div class="actions" id="actions" hidden>
+    <button id="back" type="button" autofocus>Go back</button>
+    <a id="open" rel="noreferrer">Open anyway</a>
+  </div>
+</main>
+<script>
+  // The address comes from the web. It is only ever set as text, and as a link after its scheme was checked.
+  const given = new URLSearchParams(location.search);
+  let target = null;
+  try { target = new URL(given.get('url')); } catch { /* the general text stays */ }
+  if (target && /^https?:$/.test(target.protocol)) {
+    const site = document.getElementById('site');
+    site.textContent = target.host;
+    site.hidden = false;
+    document.getElementById('why').textContent = given.get('kind') === 'malware'
+      ? 'It is on a list of sites that spread harmful software. AURA has not opened it.'
+      : 'It is on a list of sites that pretend to be someone else to steal passwords or payment data. AURA has not opened it.';
+    document.getElementById('open').href = target.href;
+    document.getElementById('actions').hidden = false;
+    document.getElementById('back').focus();
+  }
+  document.getElementById('back').addEventListener('click', () => {
+    if (history.length > 1) history.back(); else location.replace('start.html');
+  });
+</script>
+</body>
+</html>

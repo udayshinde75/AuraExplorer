@@ -4,7 +4,8 @@
 
 1. **Hostile web pages and documents** that try to give the model instructions, make the agent act, or read private data.
 2. **Other web pages and programs** that try to use the backend.
-3. **Accidental disclosure**: private content or keys that reach a cloud service, a log or a database unnoticed.
+3. **Known phishing and malware sites** that the user is led to.
+4. **Accidental disclosure**: private content or keys that reach a cloud service, a log or a database unnoticed.
 
 It does not defend against malware that already runs as the same user, or against bugs in Chromium: keep Qt up to date.
 
@@ -19,6 +20,25 @@ No defence that relies on a model following rules is complete. AURA uses such ru
 - A model's output has no power of its own. In answers, invented citations and links are removed, images and HTML are not
   loaded, and links open only when clicked. An address that is not one of the sources is shown in full first and needs a
   confirmation. In agent tasks, output is only a *proposal* for one of eleven tools.
+
+## Dangerous sites
+
+`app/safety/SiteGuard.cpp` compares every address a tab or a frame is about to open with two lists of host names, one of phishing
+and one of malware sites. An entry covers its subdomains.
+
+- **No visited address leaves the computer.** AURA downloads the complete lists, about every 12 hours, and compares them here. The
+  publisher sees only that a copy of AURA at this IP address fetched a list.
+- A listed site is not contacted. A warning page takes its place, with the site's name and two choices: go back, or open it anyway.
+  The second one applies to that site until AURA ends. A web page can neither open nor imitate its way past the warning.
+- Frames with a listed address stay empty, and files from one are not saved.
+- The agent cannot open a listed site at all, even one that the user allowed.
+- A list that cannot be fetched, is cut short or is something else, such as a Wi-Fi login page, never replaces the last good one.
+  **Settings > Browser** shows how many sites are known and since when, and can turn the warnings off.
+
+To see the warning without a dangerous site, open `https://dangerous.invalid`. That name cannot exist.
+
+This is a net with holes. New phishing sites are often online for hours before anyone lists them, and these free lists are much
+smaller than the ones in Chrome or Safari. No warning does not mean that a site is safe.
 
 ## The agent
 
@@ -60,6 +80,8 @@ An observation for an action that needed approval is accepted by the backend onl
 
 - **DNS**: the agent's check of private addresses looks at names, not at what they resolve to. A public name that points to a
   private address is not detected before the request.
+- **Dangerous sites**: only whole hosts are listed, so a bad page on an otherwise good site is not recognised. Images and scripts
+  that a page loads from a listed host are not stopped. A download is refused after its request was sent, not before.
 - The filter for instructions is a pattern check, mainly for English. It misses unusual wordings, and it can leave out harmless
   text *about* such attacks. What gets through can still distort an answer, but cannot act: see the agent's checks above.
 - The citation check finds careless citations, not wrong conclusions.
@@ -70,8 +92,9 @@ An observation for an action that needed approval is accepted by the backend onl
 ## How this is tested
 
 `backend/tests/test_security.py` and `test_agent.py`; `tests/unit/test_agent_policy.cpp`; `tests/browser/test_controller.cpp`
-with real pages; `tests/integration` for the whole chain, including a page with hidden and visible instructions, a refused form
-submission, and a forbidden address.
+with real pages; `tests/unit/test_site_guard.cpp` and `tests/browser/test_warning.cpp` for dangerous sites;
+`tests/integration` for the whole chain, including a page with hidden and visible instructions, a refused form submission, and
+a forbidden address.
 
 ## Reporting a problem
 

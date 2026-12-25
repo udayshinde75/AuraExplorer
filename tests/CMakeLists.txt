@@ -17,13 +17,14 @@ endfunction()
 
 aura_test(aura_unit_tests unit
     unit/test_url.cpp unit/test_ai_types.cpp unit/test_storage.cpp unit/test_agent_policy.cpp
-    unit/test_agent_runner.cpp unit/test_api_client.cpp)
+    unit/test_agent_runner.cpp unit/test_api_client.cpp unit/test_site_guard.cpp)
 target_link_libraries(aura_unit_tests PRIVATE aura_test_support)
 
 add_library(aura_browser_support INTERFACE)
 target_link_libraries(aura_browser_support INTERFACE aura_test_support aura_browser)
 
-aura_test(aura_browser_tests browser browser/test_tabs.cpp browser/test_extraction.cpp browser/test_controller.cpp)
+aura_test(aura_browser_tests browser browser/test_tabs.cpp browser/test_extraction.cpp browser/test_controller.cpp
+    browser/test_warning.cpp)
 target_link_libraries(aura_browser_tests PRIVATE aura_browser_support)
 
 aura_test(aura_ui_tests ui browser/test_ui.cpp)

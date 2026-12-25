@@ -45,6 +45,8 @@ public:
 signals:
     void started(const QString& fileName);
     void finished(const QString& path, bool ok);
+    /// A dangerous site tried to hand over a file.
+    void refused(const QString& host);
     void changed();
 
 private:

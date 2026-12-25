@@ -5,6 +5,9 @@
 `WebPage` applies AURA's rules to Qt WebEngine: which schemes may be opened, new windows, permissions (asked per site,
 in the notice bar), certificate errors (never ignored), and what an agent page may not do at all.
 
+A site on one of the lists of dangerous sites is not opened. `WebPage` asks `SiteGuard` for every navigation, redirects and frames
+included, and shows `resources/html/warning.html` instead. See [SECURITY.md](../SECURITY.md#dangerous-sites).
+
 Pop-ups open as tabs only after a click. `file:` can be opened by the user, not by a web page.
 
 ## The page script

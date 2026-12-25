@@ -28,6 +28,8 @@ this repository.*
   answers with page numbers, or be told that the library does not cover it.
 - **Agent.** Give it a task, approve its plan, watch every step. It asks before it submits a form, sends, buys, uploads or
   changes an account.
+- **Warnings.** Known phishing and malware sites are stopped before they open. The check runs on your computer, so nobody learns
+  which pages you visit. Try it with `https://dangerous.invalid`.
 - **Privacy.** You choose device, cloud or hybrid. AURA never switches provider by itself, and private content goes to the
   cloud only after you agree.
 
@@ -250,6 +252,7 @@ is needed. As root in a container, set `QTWEBENGINE_DISABLE_SANDBOX=1` for the t
 - The web engine is as current as the Qt you build with. Ubuntu 24.04 has Qt 6.4 with an old Chromium. Do not use such a build
   as your everyday browser.
 - No OCR, no extensions, no synchronisation, no password manager. Video formats depend on how Qt was built.
+- The free lists of dangerous sites are smaller than those of the big browsers. No warning does not mean that a site is safe.
 - The interface is in English only.
 - The agent checks addresses by name. A public name that points to a private address (DNS rebinding) is not caught, see
   [SECURITY.md](SECURITY.md).

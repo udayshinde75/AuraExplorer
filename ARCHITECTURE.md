@@ -40,6 +40,7 @@ flowchart LR
 |---|---|---|
 | Tabs of the last session, history, bookmarks, downloads, settings | Browser | `browser.db` |
 | Library, chunks, embeddings, conversations, agent tasks and actions | Backend | `knowledge.db` |
+| Lists of dangerous sites | Browser | `safety/` in the profile folder |
 | Cookies, logins, site storage, cache | Qt WebEngine | `web/` and `cache/` in the profile folder |
 | OpenAI key | Environment, or the system's credential store | never in a file or database of AURA |
 
@@ -60,6 +61,7 @@ app/, include/aura/
   browser/     pages, extraction, downloads, BrowserController (the agent's tools), Workspace
   tabs/        Tab, TabManager
   navigation/  back, forward, address input
+  safety/      SiteGuard: lists of dangerous sites, kept current and compared locally
   agent/       AgentPolicy (what may happen), AgentRunner (the protocol with the backend)
   ui/          widgets only
 ```

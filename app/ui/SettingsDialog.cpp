@@ -1,6 +1,7 @@
 #include "aura/ui/SettingsDialog.h"
 
 #include "aura/common/Text.h"
+#include "aura/safety/SiteGuard.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -12,6 +13,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
@@ -144,7 +146,28 @@ QWidget* SettingsDialog::browserPage() {
     scripts_ = new QCheckBox(tr("Allow pages to run JavaScript"), page);
     scripts_->setChecked(browser_.javascriptEnabled);
     layout->addRow(scripts_);
+    dangerous_ = new QCheckBox(tr("Warn before opening dangerous sites"), page);
+    dangerous_->setChecked(browser_.warnDangerousSites);
+    layout->addRow(dangerous_);
+    if (const SiteGuard* guard = context_.stores().siteGuard; guard != nullptr) {
+        auto* status = note(siteListStatus(), page);
+        layout->addRow(status);
+        connect(guard, &SiteGuard::changed, status, [this, status] { status->setText(siteListStatus()); });
+    }
     return page;
+}
+
+QString SettingsDialog::siteListStatus() const {
+    const SiteGuard& guard = *context_.stores().siteGuard;
+    const QString where = tr("Addresses are compared on this computer and sent to nobody.");
+    if (!guard.isEnabled()) return tr("Off: phishing and malware sites open without a warning.");
+    if (!guard.updated().isValid())
+        return tr("The lists of dangerous sites are not complete yet. AURA tries again every hour.") +
+               QLatin1Char(' ') + where;
+    return tr("%1 known sites, updated %2.")
+               .arg(QLocale().toString(guard.size()),
+                    QLocale().toString(guard.updated(), QLocale::ShortFormat)) +
+           QLatin1Char(' ') + where;
 }
 
 QWidget* SettingsDialog::aiPage() {
@@ -320,6 +343,7 @@ void SettingsDialog::save() {
     browser_.downloadDirectory = downloads_->text().trimmed();
     browser_.restoreSession = restore_->isChecked();
     browser_.javascriptEnabled = scripts_->isChecked();
+    browser_.warnDangerousSites = dangerous_->isChecked();
     browser_.agentMaxSteps = steps_->value();
     browser_.agentPrivateHosts.clear();
     for (const QString& host : privateHosts_->text().split(QLatin1Char(','), Qt::SkipEmptyParts)) {

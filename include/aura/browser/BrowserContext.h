@@ -12,6 +12,7 @@
 namespace aura {
 
 class DownloadManager;
+class SiteGuard;
 
 /// The web-facing state shared by the tabs of a window: cookies, cache, scripts, and where visits are
 /// recorded.
@@ -26,6 +27,7 @@ public:
         BookmarkStore& bookmarks;
         DownloadStore& downloads;
         SettingsManager& settings;
+        SiteGuard* siteGuard = nullptr;  // none: sites are not checked
     };
 
     /// `storageDir` is empty for a private window: nothing it does is written to disk.

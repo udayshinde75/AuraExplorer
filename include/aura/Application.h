@@ -4,6 +4,7 @@
 #include "aura/ai/BackendProcess.h"
 #include "aura/ai/ProviderCatalog.h"
 #include "aura/browser/BrowserContext.h"
+#include "aura/safety/SiteGuard.h"
 #include "aura/settings/SettingsManager.h"
 #include "aura/storage/Database.h"
 #include "aura/storage/Stores.h"
@@ -61,6 +62,7 @@ private:
     DownloadStore downloads_;
     KeyValueStore values_;
     SettingsManager settings_;
+    SiteGuard guard_;
     ApiClient api_;
     BackendProcess backend_;
     ProviderCatalog catalog_;

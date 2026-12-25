@@ -45,6 +45,7 @@ add_library(aura_core STATIC
     app/ai/ApiClient.cpp include/aura/ai/ApiClient.h
     app/ai/BackendProcess.cpp include/aura/ai/BackendProcess.h
     app/ai/ProviderCatalog.cpp include/aura/ai/ProviderCatalog.h
+    app/safety/SiteGuard.cpp include/aura/safety/SiteGuard.h
     app/agent/AgentPolicy.cpp include/aura/agent/AgentPolicy.h
     app/agent/AgentRunner.cpp include/aura/agent/AgentRunner.h
     include/aura/agent/BrowserTools.h

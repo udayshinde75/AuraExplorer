@@ -2,6 +2,7 @@
 
 #include "aura/browser/DownloadManager.h"
 #include "aura/browser/PageScript.h"
+#include "aura/safety/SiteGuard.h"
 
 #include <QDir>
 #include <QWebEngineCookieStore>
@@ -46,6 +47,8 @@ BrowserContext::BrowserContext(const QString& storageDir, Stores stores, QObject
 BrowserContext::~BrowserContext() = default;
 
 void BrowserContext::applySettings() {
+    if (stores_.siteGuard != nullptr)
+        stores_.siteGuard->setEnabled(stores_.settings.browser().warnDangerousSites);
     const bool scripts = stores_.settings.browser().javascriptEnabled;
     for (QWebEngineProfile* profile : {profile_.get(), agentProfile_.get()}) {
         profile->settings()->setAttribute(QWebEngineSettings::JavascriptEnabled, scripts);

@@ -3,6 +3,7 @@
 #include <QHostAddress>
 #include <QRegularExpression>
 #include <QStringList>
+#include <QUrlQuery>
 
 namespace aura::url {
 
@@ -124,7 +125,23 @@ bool isInternal(const QUrl& url) {
            url.scheme() == QLatin1String("chrome-error") || url.scheme() == QLatin1String("data");
 }
 
+QUrl warningPage(const QUrl& blocked, const QString& kind) {
+    QUrl page(QStringLiteral("qrc:/html/warning.html"));
+    const QByteArray address = blocked.adjusted(QUrl::RemoveUserInfo).toEncoded();
+    page.setQuery(QStringLiteral("kind=%1&url=").arg(kind) +
+                  QString::fromLatin1(QUrl::toPercentEncoding(QString::fromLatin1(address))));
+    return page;
+}
+
+QUrl blockedAddress(const QUrl& page) {
+    if (page.scheme() != QLatin1String("qrc") || page.path() != QLatin1String("/html/warning.html"))
+        return {};
+    const QUrl url(QUrlQuery(page).queryItemValue(QStringLiteral("url"), QUrl::FullyDecoded));
+    return isWeb(url) ? url : QUrl();
+}
+
 QString forDisplay(const QUrl& url) {
+    if (const QUrl blocked = blockedAddress(url); !blocked.isEmpty()) return blocked.toDisplayString();
     if (url == startPage() || url == QUrl(QStringLiteral("about:blank"))) return {};
     return url.toDisplayString();
 }

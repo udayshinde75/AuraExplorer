@@ -168,6 +168,8 @@ TEST_F(Storage, SettingsSurviveARestart) {
         settings.setAi(ai);
         BrowserSettings browser = settings.browser();
         browser.agentPrivateHosts = {QStringLiteral("localhost:3000")};
+        EXPECT_TRUE(browser.warnDangerousSites);
+        browser.warnDangerousSites = false;
         settings.setBrowser(browser);
     }
     Database db(path());
@@ -178,6 +180,7 @@ TEST_F(Storage, SettingsSurviveARestart) {
     EXPECT_DOUBLE_EQ(settings.ai().temperature, 0.7);
     EXPECT_EQ(settings.ai().providerFor(QStringLiteral("chat")), QStringLiteral("openai"));
     EXPECT_EQ(settings.browser().agentPrivateHosts, QStringList{QStringLiteral("localhost:3000")});
+    EXPECT_FALSE(settings.browser().warnDangerousSites);
 }
 
 TEST_F(Storage, DamagedSettingsFallBackToSafeDefaults) {
@@ -193,6 +196,7 @@ TEST_F(Storage, DamagedSettingsFallBackToSafeDefaults) {
     EXPECT_GE(settings.ai().timeoutSeconds, 1);
     EXPECT_FALSE(settings.ai().allowPrivateToCloud);
     EXPECT_TRUE(settings.browser().searchTemplate.contains(QStringLiteral("%1")));
+    EXPECT_TRUE(settings.browser().warnDangerousSites);
 }
 
 }  // namespace

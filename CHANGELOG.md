@@ -11,6 +11,8 @@ First version.
 - Library: pages, PDFs, selections, answers and reports; full-text search and optional search by meaning; questions with page
   citations.
 - Agent: plan, approval, eleven browser tools, cited report, complete log.
+- Dangerous sites: a warning replaces known phishing and malware sites, their downloads are refused, and the agent cannot open them.
+  The lists are compared on the computer, so no visited address is sent anywhere.
 - Defences against instructions in pages: such passages are left out, unlisted links need a confirmation.
 - Providers: Ollama and OpenAI; local, cloud and hybrid mode; consent for private content.
 - Linux and macOS (Apple Silicon) builds tested; macOS packaging written, not yet verified.

@@ -83,8 +83,8 @@ void TabManager::close(int index) {
     if (at(index) == nullptr) return;
     const std::unique_ptr<Tab> tab = std::move(tabs_[static_cast<size_t>(index)]);
     tabs_.erase(tabs_.begin() + index);
-    if (!tab->isAgent() && !url::isInternal(tab->url())) {
-        closed_.append({tab->url(), tab->title(), false});
+    if (const QUrl url = tab->lastingUrl(); !tab->isAgent() && !url::isInternal(url)) {
+        closed_.append({url, tab->title(), false});
         if (closed_.size() > kMaxClosed) closed_.removeFirst();
     }
     const bool wasCurrent = index == current_;
@@ -168,11 +168,10 @@ void TabManager::saveSession() {
     if (session_ == nullptr) return;
     QList<SessionTab> tabs;
     for (const auto& tab : tabs_) {
-        // A blocked site is checked again next time, as the lists may have changed.
-        const QUrl blocked = url::blockedAddress(tab->url());
-        const QUrl url = blocked.isEmpty() ? tab->url() : blocked;
+        const QUrl url = tab->lastingUrl();
         if (tab->isAgent() || url.isEmpty()) continue;
-        tabs.append({url, url == url::startPage() ? QString() : tab->title(), tab.get() == current()});
+        const bool named = tab->url() == url && url != url::startPage();
+        tabs.append({url, named ? tab->title() : QString(), tab.get() == current()});
     }
     try {
         session_->save(tabs);

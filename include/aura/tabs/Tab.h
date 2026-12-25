@@ -35,6 +35,10 @@ public:
 
     QUrl url() const;
     QString title() const;
+    /// The address that brings this tab back. Unlike url(), it is known before the first page arrives, and it
+    /// is the site itself where a warning took its place: the site is checked again, as the lists may have
+    /// changed.
+    QUrl lastingUrl() const;
     QIcon icon() const { return view_->icon(); }
     bool isLoading() const { return loading_; }
     /// Counts loads that failed, so that a caller can tell whether one failed since it last looked.
@@ -62,6 +66,7 @@ private:
     bool crashed_ = false;
     int progress_ = 0;
     QUrl pendingUrl_;
+    QUrl requestedUrl_;  // only while it loads
     QString pendingTitle_;
     // Destroyed in reverse order: the view has to go before the page it shows.
     std::unique_ptr<WebPage> page_;

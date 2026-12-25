@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 
 MODELS = ["test-model", "test-slow", "test-hang", "test-drop", "test-fail", "test-empty"]
 API_KEY = "sk-test-abcdefghijklmnop"
@@ -102,6 +103,11 @@ def decide(user: str) -> dict:
 
 class QuietServer(ThreadingHTTPServer):
     daemon_threads = True
+
+    def server_bind(self) -> None:
+        # HTTPServer also looks up the name of the address, which takes many seconds on some Macs.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def handle_error(self, request, client_address) -> None:
         if not isinstance(sys.exc_info()[1], ConnectionError):

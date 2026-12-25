@@ -227,6 +227,27 @@ TEST_F(PersistentTabs, TabsHistoryAndCookiesSurviveARestart) {
     EXPECT_EQ(site_.requests().last().headers.value("cookie"), "session=abc");
 }
 
+TEST_F(PersistentTabs, ATabThatIsStillLoadingIsNotLost) {
+    site_.on(QStringLiteral("/slow"), [](const Request&) {
+        Response response = Response::html("<title>late</title>");
+        response.delayMs = 20000;
+        return response;
+    });
+    tabs().persistTo(stores_->session);
+    tabs().open(page("/slow"));
+    open("/memory/raii.html");
+    tabs().saveSession();
+    const QList<SessionTab> saved = stores_->session.load();
+    ASSERT_EQ(saved.size(), 2);
+    EXPECT_EQ(saved.at(0).url, page("/slow"));
+    EXPECT_TRUE(saved.at(0).title.isEmpty()) << "it has none yet";
+
+    tabs().close(0);
+    ASSERT_TRUE(tabs().canReopen());
+    tabs().reopenClosed();
+    EXPECT_TRUE(waitUntil([&] { return site_.count(QStringLiteral("/slow")) == 2; }));
+}
+
 TEST_F(PersistentTabs, SiteDataCanBeDeleted) {
     site_.on(QStringLiteral("/login"), [](const Request&) {
         Response response = Response::html("<title>in</title>");

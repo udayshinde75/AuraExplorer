@@ -36,6 +36,7 @@ Tab::Tab(BrowserContext& context, Kind kind, QObject* parent)
     connect(page_.get(), &QWebEnginePage::loadFinished, this, [this](bool ok) {
         loading_ = false;
         progress_ = 100;
+        requestedUrl_.clear();
         if (!ok) ++failedLoads_;
         if (ok && !url::isInternal(url())) {
             page_->setBackgroundColor(Qt::white);  // what pages without a background of their own expect
@@ -65,6 +66,13 @@ QUrl Tab::url() const {
     return isPending() ? pendingUrl_ : page_->url();
 }
 
+QUrl Tab::lastingUrl() const {
+    const QUrl shown = url();
+    if (shown.isEmpty()) return requestedUrl_;
+    const QUrl blocked = url::blockedAddress(shown);
+    return blocked.isEmpty() ? shown : blocked;
+}
+
 QString Tab::title() const {
     if (isPending()) return pendingTitle_.isEmpty() ? url::forDisplay(pendingUrl_) : pendingTitle_;
     if (page_->url() == url::startPage() || page_->url().isEmpty()) return tr("New Tab");
@@ -78,6 +86,7 @@ void Tab::setAdoptedByAgent(bool adopted) {
 
 void Tab::load(const QUrl& url) {
     pendingUrl_.clear();
+    requestedUrl_ = url;
     page_->load(url);
 }
 

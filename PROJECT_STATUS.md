@@ -17,7 +17,7 @@ Read this first when continuing the work. Do not regenerate components that work
 | Ollama | done | real server 0.40.25 on the CPU |
 | OpenAI | done, **not verified live** | mock HTTP server only, no key was available |
 | Linux build, install, run | done | Ubuntu 24.04, x86_64, Qt 6.4.2, new clone in an empty folder |
-| macOS build, tests, start, browsing | done | MacBook Air M2, macOS 27.0.1, Homebrew Qt 6.12.1, Apple clang 21: 236 Python and 170 C++ tests |
+| macOS build, tests, start, browsing | done | MacBook Air M2, macOS 27.0.1, Homebrew Qt 6.12.1, Apple clang 21: 236 Python and 171 C++ tests |
 | macOS Keychain, Command shortcuts, `.dmg` | written, **not verified** | not tried yet |
 | CI workflow | Linux and backend jobs pass; macOS job **not passed yet** | 25 December 2026: on `macos-26` it installs and builds, but 22 of 170 C++ tests failed, see below |
 | Backend container | done | built, started, answers with a token, refuses without |
@@ -31,7 +31,7 @@ Last full run, all passed:
 |---|---|---|
 | Backend (`pytest`), Python 3.11, 3.12 and 3.13 | 236 | 6 s |
 | C++ unit | 77 | together 25 s |
-| C++ browser (real web engine) | 54 | |
+| C++ browser (real web engine) | 55 | |
 | C++ interface | 14 | |
 | C++ integration (real backend process, models played by a test server) | 25 | |
 
@@ -47,9 +47,10 @@ Last full run, all passed:
 1. **macOS, in part.** The preset `macos-release`, the tests and the app itself work. Not tried: the Keychain, Command shortcuts,
    `scripts/package-macos.sh` and the Homebrew part of `scripts/setup.sh` (the packages were already there or installed by hand).
 2. **OpenAI live.** Request and response formats follow the documentation and are tested against a mock.
-3. **The macOS job on GitHub.** No `macos-15` machine was free, so it uses `macos-26`. There the virtual graphics card
-   stopped answering ("Context lost") and froze the tests that draw pages, 22 of them. The tests now draw without a graphics
-   card. They pass that way on a real Mac; the job has not run with this change yet.
+3. **The macOS job on GitHub.** No `macos-15` machine was free, so it uses `macos-26`. There 22 of 170 C++ tests
+   failed twice. 21 of them waited for the stand-in model server, whose start looked up a host name, which takes too long there.
+   One showed a real bug: a tab that was still opening its first page was missing after a restart. Both were reproduced on a
+   real Mac and fixed; the job has not run with these fixes yet.
 4. **Most public websites.** The build machine reaches few hosts. Browsing, questions and an agent task were tried on nodejs.org.
    No search engine was reachable, so agent tasks that start with a web search were not tried.
 

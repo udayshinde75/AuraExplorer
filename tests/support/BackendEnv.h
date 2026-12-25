@@ -25,6 +25,8 @@ public:
                 return;
             }
         }
+        ADD_FAILURE() << "the stand-in for the models did not start: "
+                      << process_.readAllStandardError().toStdString();
     }
     ~FakeModels() { stop(); }
     void stop() {

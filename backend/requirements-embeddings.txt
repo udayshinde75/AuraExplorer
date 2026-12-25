@@ -1,0 +1,2 @@
+# Optional: in-process embeddings. Pulls in PyTorch (large). Ollama embeddings need none of this.
+sentence-transformers==6.3.0

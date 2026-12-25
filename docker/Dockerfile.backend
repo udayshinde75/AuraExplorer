@@ -1,0 +1,28 @@
+# The AI backend alone, for running it apart from the browser. The browser is a desktop app and has no image.
+# Build from the project folder:  docker build -f docker/Dockerfile.backend -t aura-backend .
+# Publish it on the loopback interface only; see README.md, "Backend in Docker".
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /srv/aura/backend
+
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend/app ./app
+COPY database/migrations/knowledge /srv/aura/database/migrations/knowledge
+
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin aura \
+    && install -d -o aura -g aura -m 0700 /data
+USER aura
+VOLUME /data
+
+# AURA_CONTAINER=1 permits the address below. The session token and the origin check still apply.
+ENV AURA_CONTAINER=1 AURA_BIND_HOST=0.0.0.0 AURA_PORT=8765 AURA_DATA_DIR=/data \
+    AURA_OLLAMA_URL=http://host.docker.internal:11434
+EXPOSE 8765
+
+# Every endpoint wants the token, so "401" is the healthy answer to a request without one.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+    CMD ["python", "-c", "import http.client as h, sys; c = h.HTTPConnection('127.0.0.1', 8765, timeout=4); c.request('GET', '/api/v1/health'); sys.exit(c.getresponse().status != 401)"]
+CMD ["python", "-m", "app"]

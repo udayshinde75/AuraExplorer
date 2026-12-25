@@ -1,0 +1,16 @@
+# Left out on purpose:
+# - NewDelete, NewDeleteLeaks: do not understand QPointer and Qt's parent ownership. The sanitizer build covers this.
+# - implicit-conversion-in-loop: `const QJsonValue& value : array` is the usual form in Qt.
+# - unchecked-optional-access: cannot see invariants between member functions.
+Checks: >
+  -*,
+  bugprone-*, -bugprone-easily-swappable-parameters, -bugprone-exception-escape, -bugprone-unchecked-optional-access,
+  clang-analyzer-*, -clang-analyzer-cplusplus.NewDeleteLeaks, -clang-analyzer-cplusplus.NewDelete,
+  cppcoreguidelines-init-variables, cppcoreguidelines-pro-type-member-init, cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
+  modernize-*, -modernize-use-trailing-return-type, -modernize-use-nodiscard, -modernize-avoid-c-arrays,
+  performance-*, -performance-enum-size, -performance-implicit-conversion-in-loop,
+  readability-const-return-type, readability-container-size-empty, readability-duplicate-include,
+  readability-make-member-function-const, readability-redundant-*, readability-simplify-boolean-expr
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/include/aura/.*'

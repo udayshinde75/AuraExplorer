@@ -1,0 +1,20 @@
+#include "aura/common/Resources.h"
+
+#include <QApplication>
+#include <QStandardPaths>
+
+#include <gtest/gtest.h>
+
+int main(int argc, char** argv) {
+    // No display is needed. QT_QPA_PLATFORM=xcb or cocoa shows the windows of the tests.
+    if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
+    aura::loadResources();
+    QStandardPaths::setTestModeEnabled(true);  // never touch the settings of whoever runs the tests
+    // The secret service may block or ask for a password. Tests take the key from the environment, or none.
+    qputenv("DBUS_SESSION_BUS_ADDRESS", "disabled:");
+    qputenv("no_proxy", "127.0.0.1,localhost");
+    QApplication app(argc, argv);
+    QApplication::setQuitOnLastWindowClosed(false);
+    testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}

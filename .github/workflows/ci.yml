@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: scripts/setup.sh --python --dev
+        env:
+          AURA_BASE_PYTHON: python
+      - name: Test
+        run: scripts/test.sh release python
+      - name: API schema and database schema are current
+        if: matrix.python == '3.12'
+        run: backend/.venv/bin/python scripts/export_schemas.py --check
+
+  linux:
+    name: Linux build, format and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: scripts/setup.sh --dev
+      - name: Formatting
+        run: scripts/check-format.sh
+      - name: Build
+        run: scripts/build.sh ci
+      - name: Test
+        run: scripts/test.sh ci cpp
+        env:
+          # Ubuntu 24.04 does not let unprivileged programs create the sandbox Chromium wants. Tests only.
+          QTWEBENGINE_DISABLE_SANDBOX: "1"
+
+  macos:
+    name: macOS build and tests (Apple Silicon)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: |
+          for formula in ninja googletest qtbase qtsvg qtwebengine; do
+            brew list "$formula" >/dev/null 2>&1 || brew install "$formula"
+          done
+          scripts/setup.sh --python --dev
+      - name: Build
+        run: scripts/build.sh
+      - name: Test
+        run: scripts/test.sh

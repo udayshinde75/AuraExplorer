@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Tab</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: #16181d; color: #e4e6eb; font: 14px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 18vh 24px 48px; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: .01em; margin: 0; }
+  p { color: #9aa0ab; margin: 4px 0 40px; }
+  h2 { font-size: 13px; font-weight: 600; color: #9aa0ab; margin: 32px 0 6px; }
+  a { display: flex; justify-content: space-between; gap: 24px; padding: 9px 12px; margin: 0 -12px; border-radius: 7px;
+      color: inherit; text-decoration: none; }
+  a:hover, a:focus-visible { background: #22262e; outline: none; }
+  a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a span + span { color: #7d8490; flex: none; max-width: 40%; }
+  .empty { color: #7d8490; margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AURA</h1>
+  <p>Browse. Understand. Remember. Act.</p>
+  <h2>Bookmarks</h2>
+  <div id="bookmarks"><div class="empty">Pages you bookmark appear here.</div></div>
+  <h2>Recent</h2>
+  <div id="recent"><div class="empty">Pages you visit appear here.</div></div>
+</main>
+<script>
+  // Filled in by the browser. Titles come from web pages, so they are only ever set as text.
+  function auraFill(data) {
+    if (data.private) {
+      document.querySelector('#recent .empty').textContent =
+        'This window is private. AURA does not keep its history, cookies or conversations.';
+    }
+    for (const id of ['bookmarks', 'recent']) {
+      if (!data[id].length) continue;
+      const list = document.getElementById(id);
+      list.replaceChildren(...data[id].map(({ title, url, host }) => {
+        const a = document.createElement('a'), name = document.createElement('span'), where = document.createElement('span');
+        a.href = url;
+        name.textContent = title;
+        where.textContent = host;
+        a.append(name, where);
+        return a;
+      }));
+    }
+  }
+</script>
+</body>
+</html>

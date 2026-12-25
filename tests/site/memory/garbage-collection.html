@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Garbage collection compared with scoped ownership</title><style>body{max-width:720px;margin:40px auto;padding:0 20px;font:17px/1.65 Georgia,serif;color:#222}nav,footer{font:14px sans-serif;color:#666}h1,h2{font-family:Inter,sans-serif;line-height:1.25}code,pre{font:14px "JetBrains Mono",monospace;background:#f4f4f2;padding:2px 4px}pre{padding:12px}</style></head><body>
+<nav>Home | Articles | About</nav><article>
+<h1>Garbage collection compared with scoped ownership</h1>
+<p>A tracing garbage collector finds objects that can no longer be reached and frees them later. The programmer does not decide who owns an object, and reference cycles are collected without extra work.</p>
+<h2>Advantages</h2>
+<p>Dangling references cannot occur, because an object stays alive while anything refers to it. Code that shares data structures widely becomes simpler.</p>
+<h2>Disadvantages</h2>
+<p>The moment of release is not predictable, so files and locks still need explicit handling. The collector needs spare memory to run efficiently, and depending on its design it stops the program for short pauses.</p>
+<h2>When to prefer which</h2>
+<p>Scoped ownership suits programs with tight limits on memory or latency. Garbage collection suits programs in which development time matters more than peak memory use.</p>
+</article><footer>Local test page for AURA. <a href="index.html">All articles</a></footer></body></html>

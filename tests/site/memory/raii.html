@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>RAII: tying resources to object lifetime</title>
+<meta name="description" content="How C++ destructors make resource handling safe."><style>body{max-width:720px;margin:40px auto;padding:0 20px;font:17px/1.65 Georgia,serif;color:#222}nav,footer{font:14px sans-serif;color:#666}h1,h2{font-family:Inter,sans-serif;line-height:1.25}code,pre{font:14px "JetBrains Mono",monospace;background:#f4f4f2;padding:2px 4px}pre{padding:12px}</style></head><body>
+<nav>Home | Articles | About | Subscribe to our newsletter</nav><article>
+<h1>RAII: tying resources to object lifetime</h1>
+<p>Resource acquisition is initialization, or RAII, is a technique in which an object owns a resource for as long as the object lives. The constructor acquires the resource and the destructor releases it. Because C++ runs destructors when a scope ends, the release happens on every path out of the scope, including early returns and exceptions.</p>
+<h2>What counts as a resource</h2>
+<p>Memory is the usual example, but the technique covers anything that must be given back: file descriptors, mutex locks, sockets and database transactions. A lock guard, for instance, locks a mutex when it is created and unlocks it when it goes out of scope.</p>
+<h2>Cost</h2>
+<p>RAII needs no garbage collector and adds no pause at run time. A <code>std::unique_ptr</code> with the default deleter has the same size as a raw pointer, and optimizing compilers usually generate the same code for both.</p>
+<pre>{
+    std::lock_guard lock(mutex);   // locks
+    queue.push(item);
+}                                  // unlocks, also after an exception</pre>
+<h2>Limits</h2>
+<p>RAII releases resources at a predictable moment, but it does not prevent dangling references. A reference to an object is still invalid once the object has been destroyed.</p>
+</article><footer>Local test page for AURA. <a href="index.html">All articles</a></footer></body></html>

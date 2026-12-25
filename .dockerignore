@@ -1,0 +1,5 @@
+*
+!backend/app
+!backend/requirements.txt
+!database/migrations/knowledge
+**/__pycache__

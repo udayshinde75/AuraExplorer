@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "asan",
+      "displayName": "Address and undefined behaviour sanitizers",
+      "inherits": "debug",
+      "cacheVariables": { "AURA_SANITIZE": "ON" }
+    },
+    {
+      "name": "ci",
+      "displayName": "CI: release, warnings are errors",
+      "inherits": "release",
+      "cacheVariables": { "AURA_WARNINGS_AS_ERRORS": "ON" }
+    },
+    {
+      "name": "macos-debug",
+      "displayName": "macOS Debug (Apple Silicon, Homebrew Qt)",
+      "inherits": "debug",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": { "CMAKE_OSX_ARCHITECTURES": "arm64", "CMAKE_PREFIX_PATH": "/opt/homebrew/opt/qt" }
+    },
+    {
+      "name": "macos-release",
+      "displayName": "macOS Release (Apple Silicon, Homebrew Qt)",
+      "inherits": "macos-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "ci", "configurePreset": "ci" },
+    { "name": "macos-debug", "configurePreset": "macos-debug" },
+    { "name": "macos-release", "configurePreset": "macos-release" }
+  ]
+}

@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Choosing a smart pointer</title>
+<meta name="description" content="unique_ptr, shared_ptr and weak_ptr compared."><style>body{max-width:720px;margin:40px auto;padding:0 20px;font:17px/1.65 Georgia,serif;color:#222}nav,footer{font:14px sans-serif;color:#666}h1,h2{font-family:Inter,sans-serif;line-height:1.25}code,pre{font:14px "JetBrains Mono",monospace;background:#f4f4f2;padding:2px 4px}pre{padding:12px}</style></head><body>
+<nav>Home | Articles | About</nav><article>
+<h1>Choosing a smart pointer</h1>
+<p>The standard library has three smart pointers. They differ in who owns the object and in what that ownership costs.</p>
+<h2>unique_ptr</h2>
+<p><code>std::unique_ptr</code> has exactly one owner. It cannot be copied, only moved. It should be the first choice, because it has no overhead over a raw pointer and states clearly who is responsible.</p>
+<h2>shared_ptr</h2>
+<p><code>std::shared_ptr</code> counts its owners and destroys the object when the last one is gone. The counter is updated atomically, which costs time when pointers are copied often between threads. It also needs a control block, a second allocation unless <code>std::make_shared</code> is used.</p>
+<h2>weak_ptr</h2>
+<p><code>std::weak_ptr</code> observes an object without owning it. Its main use is to break reference cycles: two objects that hold shared pointers to each other are never destroyed.</p>
+<h2>Summary</h2>
+<table border="1" cellpadding="6"><tr><th>Type</th><th>Owners</th><th>Overhead</th></tr><tr><td>unique_ptr</td><td>One</td><td>None</td></tr><tr><td>shared_ptr</td><td>Many</td><td>Atomic counter and control block</td></tr><tr><td>weak_ptr</td><td>None</td><td>Uses the same control block</td></tr></table>
+</article><footer>Local test page for AURA. <a href="index.html">All articles</a></footer></body></html>

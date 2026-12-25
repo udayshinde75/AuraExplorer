@@ -1,0 +1,40 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/agent.svg</file>
+        <file>icons/aura.svg</file>
+        <file>icons/back.svg</file>
+        <file>icons/check.svg</file>
+        <file>icons/chevron.svg</file>
+        <file>icons/chevron-up.svg</file>
+        <file>icons/close.svg</file>
+        <file>icons/copy.svg</file>
+        <file>icons/download.svg</file>
+        <file>icons/forward.svg</file>
+        <file>icons/halt.svg</file>
+        <file>icons/history.svg</file>
+        <file>icons/home.svg</file>
+        <file>icons/library.svg</file>
+        <file>icons/lock.svg</file>
+        <file>icons/menu.svg</file>
+        <file>icons/page.svg</file>
+        <file>icons/panel.svg</file>
+        <file>icons/plus.svg</file>
+        <file>icons/reload.svg</file>
+        <file>icons/save.svg</file>
+        <file>icons/search.svg</file>
+        <file>icons/send.svg</file>
+        <file>icons/settings.svg</file>
+        <file>icons/star-filled.svg</file>
+        <file>icons/star.svg</file>
+        <file>icons/stop.svg</file>
+        <file>icons/trash.svg</file>
+        <file>icons/warning.svg</file>
+        <file>js/aura_page.js</file>
+        <file>html/start.html</file>
+        <file>theme.qss</file>
+    </qresource>
+    <qresource prefix="/migrations/browser">
+        <file alias="0001_initial.sql">../database/migrations/browser/0001_initial.sql</file>
+        <file alias="0002_downloads.sql">../database/migrations/browser/0002_downloads.sql</file>
+    </qresource>
+</RCC>

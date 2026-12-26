@@ -19,7 +19,7 @@ Read this first when continuing the work. Do not regenerate components that work
 | Linux build, install, run | done | Ubuntu 24.04, x86_64, Qt 6.4.2, new clone in an empty folder |
 | macOS build, tests, start, browsing | done | MacBook Air M2, macOS 27.0.1, Homebrew Qt 6.12.1, Apple clang 21: 236 Python and 171 C++ tests |
 | macOS Keychain, Command shortcuts, `.dmg` | written, **not verified** | not tried yet |
-| CI workflow | Linux and backend jobs pass; macOS job **not passed yet** | 25 December 2026: on `macos-26` it installs and builds, 170 of 171 C++ tests pass, see below |
+| CI workflow | done | 25 December 2026: all five jobs pass on GitHub (Linux, macOS on `macos-26`, backend on Python 3.11 to 3.13) |
 | Backend container | done | built, started, answers with a token, refuses without |
 | Sentence Transformers as embedding source | written, **not verified** | only the "not installed" path is tested |
 
@@ -47,18 +47,14 @@ Last full run, all passed:
 1. **macOS, in part.** The preset `macos-release`, the tests and the app itself work. Not tried: the Keychain, Command shortcuts,
    `scripts/package-macos.sh` and the Homebrew part of `scripts/setup.sh` (the packages were already there or installed by hand).
 2. **OpenAI live.** Request and response formats follow the documentation and are tested against a mock.
-3. **The macOS job on GitHub.** No `macos-15` machine was free, so it uses `macos-26`. There 22 of 170 C++ tests
-   failed twice. 21 of them waited for the stand-in model server, whose start looked up a host name, which takes too long there.
-   One showed a real bug: a tab that was still opening its first page was missing after a restart. Both were reproduced on a
-   real Mac and fixed. In the next run those passed, and one other test failed: a page did not answer for 15 s, which is also
-   how long Chromium waits for a page process that does not connect. The same failure appears here when such a process is made
-   to hang, but why it happened there is not known. The tests now wait longer than Chromium does, two run at a time instead of
-   four, and failed tests show Chromium's log. The job has not run with these changes yet.
-4. **Most public websites.** The build machine reaches few hosts. Browsing, questions and an agent task were tried on nodejs.org.
+3. **Most public websites.** The build machine reaches few hosts. Browsing, questions and an agent task were tried on nodejs.org.
    No search engine was reachable, so agent tasks that start with a web search were not tried.
 
 ## Known problems
 
+- On GitHub's Mac, one page did not answer for 15 s in one run, and its test failed. That is also how long Chromium waits for a
+  page process that does not connect, but the cause is not known. The tests now wait longer and two run at a time there; the one
+  run since then passed. If it comes back, the output of the failed test includes Chromium's log.
 - Small local models make mistakes: cells that miss their aspect, generic conclusions. Citations show the origin of a statement,
   not that it is true.
 - The filter against instructions hidden in pages knows usual wordings, mainly English ones (SECURITY.md).
@@ -72,12 +68,11 @@ Last full run, all passed:
 
 ## Next steps
 
-1. Look at the first real run of the macOS job in `.github/workflows/ci.yml`. If no Mac is free, use "Re-run failed jobs".
-2. On the Mac: `scripts/package-macos.sh`.
-3. Check with a Mac: Command shortcuts, `--store-openai-key` with the Keychain, full screen, opening links from other apps.
-4. Try OpenAI with a real key: a question, a comparison, a cancelled answer.
-5. Give the agent a task that starts with a web search.
-6. Later: OCR for scanned PDFs, resolved-address check for the agent, translations.
+1. On the Mac: `scripts/package-macos.sh`.
+2. Check with a Mac: Command shortcuts, `--store-openai-key` with the Keychain, full screen, opening links from other apps.
+3. Try OpenAI with a real key: a question, a comparison, a cancelled answer.
+4. Give the agent a task that starts with a web search.
+5. Later: OCR for scanned PDFs, resolved-address check for the agent, translations.
 
 ## Build machine
 
